@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Gift For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --serif:'Playfair Display','Georgia',serif;
+    --body:'Lora','Georgia',serif;
+    --script:'Dancing Script','Georgia',cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#070b08;color:#fff;font-family:var(--body)}
+  button{font:inherit;cursor:pointer}
+
+  /* ============================================================
+     STAGE 1 : CHANDELIER
+  ============================================================ */
+  #stage1{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(255,170,70,calc(var(--warm,0)*.22)) 0%, transparent 60%),
+      radial-gradient(ellipse at center, #16201a 0%, #0a100c 70%, #050805 100%);
+    cursor:pointer;overflow:hidden;
+    --warm:0;
+    transition:background .8s;
+  }
+  #stage1::before{ /* dark wood grain */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 11px,rgba(0,0,0,.18) 11px 13px,transparent 13px 26px);
+    mix-blend-mode:overlay;
+  }
+  #chand{position:relative;height:min(90dvh,150vw);width:auto;max-width:100%;overflow:visible;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))}
+
+  .hint{
+    position:absolute;left:50%;bottom:calc(4.5vh + env(safe-area-inset-bottom));transform:translateX(-50%);
+    padding:12px 24px;border-radius:999px;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.04em;
+    color:#f4e6c4;background:rgba(10,20,14,.75);border:1px solid rgba(214,190,120,.4);
+    backdrop-filter:blur(6px);white-space:nowrap;
+    animation:hintPulse 2.4s ease-in-out infinite;transition:opacity .8s;
+  }
+  .hint.gone{opacity:0;pointer-events:none}
+  @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,120,.0)}50%{box-shadow:0 0 22px 2px rgba(255,210,120,.35)}}
+
+  /* flames */
+  .glow{opacity:0;transition:opacity 1s}
+  .lit .glow{opacity:1}
+  .fi{transform:scale(0);transform-origin:0 0;transition:transform .9s cubic-bezier(.2,1.4,.4,1)}
+  .lit .fi{transform:scale(1)}
+  .ff{transform-origin:0 0}
+  .lit .ff{animation:flick .22s ease-in-out infinite alternate}
+  @keyframes flick{from{transform:scale(1,1) skewX(0)}to{transform:scale(.94,1.08) skewX(2.5deg)}}
+
+  /* ballerinas */
+  .dr{opacity:0}
+  .dr.go{animation:rise 1.8s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes rise{
+    0%{transform:translateY(16px) scale(.2);opacity:0}
+    35%{opacity:1}
+    100%{transform:translateY(-42px) scale(1);opacity:1}
+  }
+  .df{filter:drop-shadow(0 0 5px rgba(255,214,150,.95));transition:filter 1.2s}
+  .df.go{animation:bob 2.4s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
+  .df.shine{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px #ffe3a0) brightness(1.12)}
+  .dj{transform:translate(0,0)}
+  .dg{transition:opacity 1.2s ease-in .25s}
+  .dg.merge{opacity:0}
+  #gatherGlow{opacity:0;transition:opacity 1.2s ease}
+  #gatherGlow.on{opacity:1}
+  .dj.go{animation:jump 1.5s cubic-bezier(.45,0,.2,1) var(--jd,0s) forwards}
+  @keyframes jump{
+    0%{transform:translate(0,0) scale(1)}
+    45%{transform:translate(calc(var(--dx)*.5px),calc(var(--dy)*.5px - 60px)) scale(1.06)}
+    100%{transform:translate(calc(var(--dx)*1px),calc(var(--dy)*1px)) scale(.92)}
+  }
+  .ds{transform-origin:0 0}
+  .ds.spin{animation:pirouette 2.8s ease-in-out forwards}
+  @keyframes pirouette{
+    0%{transform:scaleX(1)}12.5%{transform:scaleX(-1)}25%{transform:scaleX(1)}37.5%{transform:scaleX(-1)}
+    50%{transform:scaleX(1)}62.5%{transform:scaleX(-1)}75%{transform:scaleX(1)}87.5%{transform:scaleX(-1)}100%{transform:scaleX(1)}
+  }
+  .sk{fill:none;stroke:#ffe6d2;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* sparkles */
+  .spark{
+    position:absolute;pointer-events:none;background:linear-gradient(135deg,#fff,#ffe9a8);
+    clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+    opacity:0;animation:twinkle var(--d,3s) ease-in-out var(--delay,0s) infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+
+  /* burst */
+  #burst{position:fixed;inset:0;z-index:50;pointer-events:none;display:none}
+  #burst.go{display:block}
+  #burst .core{
+    position:absolute;left:var(--cx,50%);top:var(--cy,42%);width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;
+    background:radial-gradient(circle,#fff 0,#fff7dc 45%,#ffd9a0 72%,transparent 74%);
+    box-shadow:0 0 70px 36px rgba(255,230,170,.85);transform:scale(0);
+  }
+  #burst.go .core{animation:coreGrow 2.2s ease-in forwards}
+  @keyframes coreGrow{0%{transform:scale(0)}35%{transform:scale(1)}100%{transform:scale(14)}}
+  #burst .rays{
+    position:absolute;left:var(--cx,50%);top:var(--cy,42%);width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;opacity:0;
+    background:repeating-conic-gradient(rgba(255,235,190,.8) 0 3deg,transparent 3deg 12deg);
+    -webkit-mask:radial-gradient(circle,#000 6%,transparent 42%);mask:radial-gradient(circle,#000 6%,transparent 42%);
+  }
+  #burst.go .rays{animation:raysIn 2.2s ease-out forwards}
+  @keyframes raysIn{0%{opacity:0;transform:rotate(0) scale(.2)}30%{opacity:1}100%{opacity:.9;transform:rotate(40deg) scale(1)}}
+  #burst .flash{position:absolute;inset:0;background:#fff6e6;opacity:0;transition:opacity 1s ease}
+  #burst .flash.on{opacity:1}
+  #burst .flash.off{opacity:0;transition:opacity 1.6s ease}
+  #burst.end .core,#burst.end .rays{display:none}
+
+  /* ============================================================
+     STAGE 2 : WINDOW SEAT
+  ============================================================ */
+  #stage2{
+    position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,#4f93ee 0%,#7db6f6 50%,#b9dbfb 100%);
+    opacity:0;visibility:hidden;transition:opacity 1.4s ease;
+  }
+  #stage2.show{opacity:1;visibility:visible}
+  .sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .cloud{
+    position:absolute;border-radius:50%;background:radial-gradient(ellipse at center,#fff 0%,rgba(255,255,255,.85) 45%,rgba(255,255,255,0) 72%);
+    filter:blur(6px);animation:drift var(--t,60s) linear infinite;animation-delay:var(--dl,0s);
+  }
+  @keyframes drift{from{transform:translateX(-45vw)}to{transform:translateX(140vw)}}
+
+  .wrap{position:relative;max-width:470px;margin:0 auto;padding:30px 16px 150px}
+  .card{
+    background:#f7f1e9;border-radius:30px;padding:24px 20px 30px;
+    box-shadow:0 30px 60px rgba(20,50,110,.35),0 2px 0 rgba(255,255,255,.7) inset;
+    transform:translateY(40px);opacity:0;transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .6s,opacity 1.4s ease .6s;
+  }
+  #stage2.show .card{transform:none;opacity:1}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+  .head h1{margin:0;font-family:var(--serif);font-weight:600;font-size:23px;color:#2a2622}
+  .head p{margin:3px 0 0;font-style:italic;font-size:14px;color:#8a8076}
+  .badge{
+    width:46px;height:46px;border-radius:12px;background:radial-gradient(circle at 30% 25%,#2f5a3d,#12281a);
+    display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.25);
+  }
+  .badge svg{width:24px;height:24px}
+
+  .windows{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+  .win{
+    position:relative;aspect-ratio:.78;padding:9%;cursor:pointer;
+    border-radius:46% / 38%;
+    background:linear-gradient(140deg,#fff 0%,#c4c9ce 22%,#f6f7f8 45%,#8f959b 70%,#e9ebed 100%);
+    box-shadow:0 10px 18px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.9),inset 0 -6px 10px rgba(0,0,0,.25);
+    transition:transform .3s;
+  }
+  .win:active{transform:scale(.97)}
+  .pane{
+    position:relative;width:100%;height:100%;overflow:hidden;border-radius:46% / 38%;
+    background:linear-gradient(#b7c2cd,#8d9aa8);
+    box-shadow:0 0 0 3px #7e858c,inset 0 8px 18px rgba(0,0,0,.45);
+  }
+  .pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 2s ease .2s}
+  .win.open .pane img{transform:scale(1)}
+  .shade{
+    position:absolute;inset:0;transition:transform 1.3s cubic-bezier(.65,0,.25,1);
+    background:
+      repeating-linear-gradient(180deg,rgba(0,0,0,.05) 0 2px,transparent 2px 7px),
+      linear-gradient(180deg,#efeae2,#d9d2c6);
+    box-shadow:0 6px 14px rgba(0,0,0,.35);
+  }
+  .shade::after{ /* pull tab */
+    content:"";position:absolute;left:50%;bottom:7%;width:30%;height:9%;margin-left:-15%;border-radius:8px;
+    background:linear-gradient(#c9c1b3,#a89f90);box-shadow:0 2px 4px rgba(0,0,0,.35);
+  }
+  .shade span{
+    position:absolute;left:0;right:0;top:40%;text-align:center;font-family:var(--script);font-size:20px;color:#8a7f6e;
+    animation:softPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes softPulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .win.open .shade{transform:translateY(-100%)}
+  .win.open .shade span{opacity:0}
+
+  .tip{
+    margin:20px 0 4px;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7e8a98;
+    transition:color .5s;
+  }
+  .tip.done{color:#c0577a}
+
+  .letter{margin-top:22px;padding:22px 6px 0;border-top:1px dashed #d9cfc2}
+  .letter .greet{font-family:var(--script);font-size:30px;color:#a8405f;margin:0 0 10px}
+  .letter .text{font-size:16.5px;line-height:1.85;color:#3a332d;margin:0}
+  .letter .w{opacity:0;display:inline-block;transform:translateY(6px);transition:opacity .7s ease,transform .7s ease}
+  .letter.read .w{opacity:1;transform:none}
+
+  /* more button */
+  #more{
+    position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;
+    display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;
+    opacity:0;transform:translateY(30px);pointer-events:none;transition:all .9s cubic-bezier(.2,.8,.2,1);
+  }
+  #more.show{opacity:1;transform:none;pointer-events:auto}
+  #more .ico{
+    width:54px;height:54px;border-radius:50%;background:#6b3347;display:grid;place-items:center;
+    box-shadow:0 8px 18px rgba(60,20,40,.45);animation:beat 1.6s ease-in-out infinite;
+  }
+  #more .ico svg{width:26px;height:26px}
+  #more .pill{
+    padding:16px 28px;border-radius:999px;background:#ffd3e1;color:#4a1f30;font-weight:600;font-family:var(--serif);font-size:15px;
+    box-shadow:0 8px 18px rgba(60,20,40,.3);
+  }
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.14)}28%{transform:scale(1)}42%{transform:scale(1.1)}70%{transform:scale(1)}}
+
+  /* ============================================================
+     BOUQUET MODAL
+  ============================================================ */
+  #modal{
+    position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
+    background:rgba(24,10,28,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;
+  }
+  #modal.show{opacity:1;visibility:visible}
+  .bqCard{
+    position:relative;width:min(92vw,400px);height:min(86dvh,610px);border-radius:26px;overflow:hidden;
+    background-image:url(https://s3-us-west-2.amazonaws.com/s.cdpn.io/756881/textured_paper_%402X.png);
+    background-color:#efe6dc;background-blend-mode:multiply;background-size:700px;
+    box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 6px #2b1830;
+    transform:scale(.88) translateY(30px);transition:transform .8s cubic-bezier(.2,.9,.3,1.2);
+    display:flex;flex-direction:column;align-items:center;
+  }
+  #modal.show .bqCard{transform:none}
+  .bqCard h2{margin:26px 0 0;font-family:var(--serif);font-weight:600;font-size:24px;color:#4a2438}
+  .bqCard small{display:block;margin-top:4px;letter-spacing:.3em;font-size:10px;color:#9a7d8a}
+  #bqMount{flex:1;width:100%;min-height:0;padding:0 8px}
+  .bqNote{margin:0 0 26px;padding:0 24px;text-align:center;font-family:var(--script);font-size:25px;color:#a8405f;opacity:0;transition:opacity 2s ease 3.4s}
+  #modal.show .bqNote{opacity:1}
+  .close{
+    position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;z-index:5;
+    background:rgba(74,36,56,.12);color:#4a2438;font-size:20px;line-height:1;
+  }
+
+  /* --- bouquet svg animation (scoped) --- */
+  #bqMount svg{display:block;width:100%;height:100%}
+  #bqMount #linework{animation:squig .5s steps(1) infinite}
+  @keyframes squig{
+    0%{filter:url('#sketch-0')}20%{filter:url('#sketch-1')}40%{filter:url('#sketch-2')}
+    60%{filter:url('#sketch-3')}80%{filter:url('#sketch-4')}
+  }
+  #bqMount .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:bqPaint 1.6s ease-in-out forwards}
+  #bqMount .d2{animation-delay:.4s}
+  #bqMount .d3{animation-delay:.8s}
+  @keyframes bqPaint{to{stroke-dashoffset:0}}
+  #bqMount .fade{opacity:0;animation:bqFade 1.4s ease-out forwards;animation-delay:1.2s}
+  @keyframes bqFade{to{opacity:1}}
+  #bqMount .bloom{
+    opacity:0;transform:scale(.2) rotate(-25deg);
+    animation:bqOpen 1.8s cubic-bezier(.2,.9,.3,1.2) forwards,bqSway 7s ease-in-out 3s infinite alternate;
+  }
+  #bqMount .b1{animation-delay:1.4s,3.2s}
+  #bqMount .b2{animation-delay:1.9s,3.7s}
+  #bqMount .b3{animation-delay:2.4s,4.2s}
+  @keyframes bqOpen{to{opacity:1;transform:scale(1) rotate(0)}}
+  @keyframes bqSway{from{transform:scale(1) rotate(-2.5deg)}to{transform:scale(1.03) rotate(2.5deg)}}
+  #bqMount .wash{mix-blend-mode:multiply}
+  #bqMount .b4{animation-delay:1.65s,3.4s}
+  #bqMount .b5{animation-delay:2.15s,3.9s}
+  #bqMount .b6{animation-delay:2.7s,4.4s}
+  #bqMount .b7{animation-delay:2.9s,4.6s}
+  #bqMount .wrapIn{opacity:0;transform:translateY(40px);animation:bqWrap 1.2s cubic-bezier(.2,.9,.3,1) .3s forwards}
+  @keyframes bqWrap{to{opacity:1;transform:none}}
+  #bqMount .bowIn{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2) rotate(-20deg);animation:bqBow 1.2s cubic-bezier(.2,1.5,.4,1) 3.3s forwards}
+  @keyframes bqBow{to{opacity:1;transform:none}}
+
+  .petal{
+    position:absolute;top:-30px;width:14px;height:18px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ffc2d1,#f08aa0);
+    opacity:.8;animation:fall var(--t,9s) linear var(--dl,0s) infinite;pointer-events:none;
+  }
+  @keyframes fall{
+    0%{transform:translate(0,0) rotate(0)}
+    50%{transform:translate(30px,320px) rotate(180deg)}
+    100%{transform:translate(-10px,680px) rotate(360deg);opacity:0}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .cloud,.hint,#more .ico{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<audio id="song" src="song.mp4" loop preload="auto" playsinline></audio>
+
+<!-- ======================= STAGE 1 ======================= -->
+<div id="stage1">
+  <svg id="chand" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chandelier with five candles">
+    <defs>
+      <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#37402a"/><stop offset=".45" stop-color="#6f7f50"/><stop offset="1" stop-color="#363f29"/>
+      </linearGradient>
+      <linearGradient id="gWax" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#cdbb95"/><stop offset=".4" stop-color="#f5ebd5"/><stop offset="1" stop-color="#c6b28b"/>
+      </linearGradient>
+      <linearGradient id="gBead" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e2b3bd"/><stop offset="1" stop-color="#9a6372"/>
+      </linearGradient>
+      <radialGradient id="gGlow">
+        <stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff9d3a" stop-opacity=".22"/><stop offset="1" stop-color="#ff8a20" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="gFlame" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#ffb02e"/><stop offset=".6" stop-color="#ff8a1c"/><stop offset="1" stop-color="#ffd86b"/>
+      </linearGradient>
+
+      <!-- candle + cup (origin = centre of cup rim) -->
+      <g id="cupU">
+        <path d="M-5,16 L-4,32 L4,32 L5,16Z" fill="url(#gMetal)" stroke="#232a19" stroke-width="1"/>
+        <rect x="-14" y="-52" width="28" height="52" rx="3" fill="url(#gWax)"/>
+        <ellipse cx="0" cy="-52" rx="14" ry="3" fill="#f9f1de"/>
+        <path d="M0,-52 L0,-58" stroke="#2a2018" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M-32,-1 Q-37,-10 -27,-11 Q-17,-5 -9,-11 Q0,-16 9,-11 Q17,-5 27,-11 Q37,-10 32,-1 Q24,17 0,19 Q-24,17 -32,-1Z"
+              fill="url(#gMetal)" stroke="#232a19" stroke-width="1.2"/>
+        <path d="M-22,2 Q0,10 22,2" fill="none" stroke="#a5b583" stroke-width="1" opacity=".55"/>
+      </g>
+
+      <!-- pendant -->
+      <g id="drop">
+        <path d="M0,0 C9,11 13,22 0,35 C-13,22 -9,11 0,0Z" fill="url(#gBead)" stroke="#6e4452" stroke-width=".9"/>
+        <path d="M-3,10 C-5,17 -4,22 -2,26" fill="none" stroke="#fbe3e8" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+      </g>
+
+      <!-- ballerina (origin = tip of toes) -->
+      <g id="balA">
+        <path class="sk" d="M-3,-36 L-3,0"/>
+        <path class="sk" d="M3,-36 Q16,-32 28,-42"/>
+        <path class="sk" d="M-4,-58 Q-20,-60 -33,-52"/>
+        <path class="sk" d="M4,-58 Q20,-60 33,-52"/>
+        <path d="M-5,-38 L-4,-60 Q0,-62 4,-60 L5,-38Z" fill="#fffaf0"/>
+        <path d="M-24,-36 Q0,-27 24,-36 Q22,-26 0,-23 Q-22,-26 -24,-36Z" fill="#fff4e2" stroke="#f1d6ae" stroke-width=".8"/>
+        <path d="M-20,-39 Q0,-48 20,-39 Q10,-33 0,-32 Q-10,-33 -20,-39Z" fill="#fffdf8" stroke="#f1d6ae" stroke-width=".8"/>
+        <circle cx="0" cy="-67" r="6.2" fill="#ffe4cf"/>
+        <circle cx="0" cy="-75" r="3.6" fill="#8a5a46"/>
+        <path d="M-6,-68 Q0,-76 6,-68" fill="none" stroke="#8a5a46" stroke-width="2"/>
+      </g>
+      <g id="balB">
+        <path class="sk" d="M-3,-36 L-3,0"/>
+        <path class="sk" d="M3,-36 Q18,-28 3,-20"/>
+        <path class="sk" d="M-4,-58 Q-17,-72 -5,-86"/>
+        <path class="sk" d="M4,-58 Q17,-72 5,-86"/>
+        <path d="M-5,-38 L-4,-60 Q0,-62 4,-60 L5,-38Z" fill="#fffaf0"/>
+        <path d="M-22,-36 Q0,-28 22,-36 Q20,-26 0,-23 Q-20,-26 -22,-36Z" fill="#fff4e2" stroke="#f1d6ae" stroke-width=".8"/>
+        <path d="M-18,-39 Q0,-47 18,-39 Q9,-33 0,-32 Q-9,-33 -18,-39Z" fill="#fffdf8" stroke="#f1d6ae" stroke-width=".8"/>
+        <circle cx="0" cy="-67" r="6.2" fill="#ffe4cf"/>
+        <circle cx="0" cy="-75" r="3.6" fill="#8a5a46"/>
+      </g>
+    </defs>
+
+    <!-- arms -->
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#46522f" stroke-width="7">
+        <path d="M176,150 C138,140 100,160 105,206"/>
+        <path d="M224,150 C262,140 300,160 295,206"/>
+        <path d="M172,332 C118,352 50,344 48,282"/>
+        <path d="M228,332 C282,352 350,344 352,282"/>
+      </g>
+      <g stroke="#7c8d58" stroke-width="1.6" opacity=".6">
+        <path d="M176,148 C138,138 98,158 103,206"/>
+        <path d="M224,148 C262,138 302,158 297,206"/>
+        <path d="M172,330 C118,350 48,342 46,282"/>
+        <path d="M228,330 C282,350 352,342 354,282"/>
+      </g>
+      <g stroke="#46522f" stroke-width="4.5">
+        <path d="M118,338 C98,324 110,302 128,310 C140,317 132,330 121,325"/>
+        <path d="M282,338 C302,324 290,302 272,310 C260,317 268,330 279,325"/>
+        <path d="M108,232 C93,244 98,262 116,258"/>
+        <path d="M292,232 C307,244 302,262 284,258"/>
+        <path d="M150,148 C140,165 150,182 166,176"/>
+        <path d="M250,148 C260,165 250,182 234,176"/>
+      </g>
+    </g>
+
+    <!-- central column -->
+    <path d="M200,2 C207,8 207,16 200,23 C193,16 193,8 200,2Z" fill="url(#gBead)" stroke="#6e4452" stroke-width=".8"/>
+    <circle cx="200" cy="30" r="5.5" fill="none" stroke="#46522f" stroke-width="2.6"/>
+    <path d="M160,40 Q200,30 240,40 L229,62 Q200,72 171,62Z" fill="url(#gMetal)" stroke="#232a19" stroke-width="1.2"/>
+    <path d="M188,64 L212,64 L206,92 L194,92Z" fill="url(#gMetal)" stroke="#232a19" stroke-width="1"/>
+    <ellipse cx="200" cy="138" rx="41" ry="52" fill="url(#gMetal)" stroke="#232a19" stroke-width="1.2"/>
+    <g fill="none" stroke="#232a19" stroke-width=".9" opacity=".6">
+      <path d="M200,88 C172,112 172,164 200,190"/><path d="M200,88 C228,112 228,164 200,190"/>
+      <path d="M200,88 C186,112 186,164 200,190"/><path d="M200,88 C214,112 214,164 200,190"/>
+    </g>
+    <path d="M190,188 L210,188 L212,246 L188,246Z" fill="url(#gMetal)" stroke="#232a19" stroke-width="1"/>
+    <circle cx="200" cy="282" r="36" fill="url(#gMetal)" stroke="#232a19" stroke-width="1.2"/>
+    <path d="M194,346 L206,346 L204,372 L196,372Z" fill="url(#gMetal)" stroke="#232a19" stroke-width="1"/>
+    <circle cx="200" cy="376" r="7" fill="url(#gMetal)" stroke="#232a19" stroke-width="1"/>
+
+    <!-- bead garlands -->
+    <g fill="none" stroke-linecap="round">
+      <g stroke="url(#gBead)" stroke-width="8" stroke-dasharray="0.1 11.5">
+        <path d="M106,214 Q130,266 184,252"/>
+        <path d="M294,214 Q270,266 216,252"/>
+        <path d="M56,292 Q90,398 192,372"/>
+        <path d="M344,292 Q310,398 208,372"/>
+        <path d="M120,150 Q140,175 168,178"/>
+        <path d="M280,150 Q260,175 232,178"/>
+      </g>
+      <g stroke="#fde4e9" stroke-width="2.6" stroke-dasharray="0.1 11.5" stroke-dashoffset="-1.5" opacity=".55">
+        <path d="M106,214 Q130,266 184,252"/>
+        <path d="M294,214 Q270,266 216,252"/>
+        <path d="M56,292 Q90,398 192,372"/>
+        <path d="M344,292 Q310,398 208,372"/>
+      </g>
+    </g>
+
+    <!-- pendants -->
+    <use href="#drop" transform="translate(48,296)"/>
+    <use href="#drop" transform="translate(352,296)"/>
+    <use href="#drop" transform="translate(200,382) scale(1.35)"/>
+
+    <!-- glows / cups / flames / dancers are generated -->
+    <g id="glows"></g>
+    <g id="cups"></g>
+    <g id="flames"></g>
+    <g id="dancers"></g>
+  </svg>
+
+  <div class="hint" id="hint">Tap to light the candles</div>
+</div>
+
+<!-- ======================= BURST ======================= -->
+<div id="burst"><div class="rays"></div><div class="core"></div><div class="flash" id="flash"></div></div>
+
+<!-- ======================= STAGE 2 ======================= -->
+<div id="stage2">
+  <div class="sky" id="sky">
+    <div class="cloud" style="top:6%;width:340px;height:130px;--t:70s;--dl:-20s"></div>
+    <div class="cloud" style="top:28%;width:420px;height:160px;--t:90s;--dl:-60s"></div>
+    <div class="cloud" style="top:52%;width:300px;height:120px;--t:75s;--dl:-35s"></div>
+    <div class="cloud" style="top:74%;width:460px;height:170px;--t:100s;--dl:-10s"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <div>
+          <h1 id="toName">For my love</h1>
+          <p id="fromName">With all my heart</p>
+        </div>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="#ff8fab" d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5.5 6.2 5.5c2 0 3.6 1.1 4.3 2.6.3.6 1.1.6 1.4 0 .7-1.5 2.3-2.6 4.3-2.6 3.200 0 5 3.100 3.700 6.300C19.500 16.400 12 21 12 21z"/></svg>
+        </div>
+      </div>
+
+      <div class="windows" id="windows">
+        <div class="win"><div class="pane"><img src="ganda.jpg" alt="Photo 1"><div class="shade"><span>tap</span></div></div></div>
+        <div class="win"><div class="pane"><img src="love.jpg" alt="Photo 2"><div class="shade"><span>tap</span></div></div></div>
+        <div class="win"><div class="pane"><img src="my.jpg" alt="Photo 3"><div class="shade"><span>tap</span></div></div></div>
+        <div class="win"><div class="pane"><img src="sooo.jpg" alt="Photo 4"><div class="shade"><span>tap</span></div></div></div>
+      </div>
+
+      <div class="tip" id="tip">Tap a window to lift the shade</div>
+
+      <div class="letter" id="letter">
+        <p class="greet">My loveee loveee,</p>
+        <p class="text" id="letterText">I just want you to know how grateful I am to have you in my life, and no matter how many challenges we face, I will always choose to love you, understand you, and become a better man for you. I can't promise that I'll be perfect, but I promise to keep giving you my genuine love, making you happy, and creating beautiful memories with you because you're the person I want beside me today, tomorrow, and in the future. I love you so much, babyyy! ❤️</p>
+      </div>
+    </div>
+  </div>
+
+  <button id="more" aria-label="There's more here">
+    <span class="ico"><svg viewBox="0 0 24 24"><path fill="#ff8fab" d="M12 21s-7.500-4.600-9.500-9.200C1.200 8.600 3 5.500 6.200 5.500c2 0 3.600 1.100 4.300 2.600.3.600 1.100.6 1.400 0 .7-1.500 2.300-2.600 4.300-2.600 3.200 0 5 3.100 3.700 6.300C19.500 16.400 12 21 12 21z"/></svg></span>
+    <span class="pill">There's more here</span>
+  </button>
+</div>
+
+<!-- ======================= BOUQUET MODAL ======================= -->
+<div id="modal" aria-hidden="true">
+  <div class="bqCard">
+    <button class="close" id="close" aria-label="Close">×</button>
+    <h2>Bouquet</h2>
+    <small>JUST FOR YOU</small>
+    <div id="bqMount"></div>
+    <p class="bqNote">Flowers that never wilt, for you, my love</p>
+  </div>
+</div>
+
+<!-- watercolour bouquet (rendered fresh each time it opens so the animation replays) -->
+<template id="bqTemplate">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" role="img" aria-label="Watercolour flower bouquet" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <filter id="sketch-0"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="0" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
+    <filter id="sketch-1"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter>
+    <filter id="sketch-2"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
+    <filter id="sketch-3"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter>
+    <filter id="sketch-4"><feTurbulence baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
+    <filter id="bleed" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="3"/>
+    </filter>
+    <linearGradient id="gRose" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff0e3"/><stop offset=".45" stop-color="#f7b5bd"/><stop offset="1" stop-color="#df5f7e"/></linearGradient>
+    <linearGradient id="gRoseLight" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6ec"/><stop offset=".6" stop-color="#fbd0d0"/><stop offset="1" stop-color="#ee94a8"/></linearGradient>
+    <linearGradient id="gPeach" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3d6"/><stop offset=".5" stop-color="#ffc79a"/><stop offset="1" stop-color="#f58f6b"/></linearGradient>
+    <linearGradient id="gPeachLight" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fffaea"/><stop offset="1" stop-color="#ffd9b8"/></linearGradient>
+    <linearGradient id="gLav" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f4eefc"/><stop offset=".5" stop-color="#c9b8ee"/><stop offset="1" stop-color="#8f78cf"/></linearGradient>
+    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fa68a"/><stop offset="1" stop-color="#bfd8b4"/></linearGradient>
+    <linearGradient id="gLeaf2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f8f93"/><stop offset="1" stop-color="#a9d0c4"/></linearGradient>
+    <radialGradient id="gCenter" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff2a8"/><stop offset=".6" stop-color="#f2b84b"/><stop offset="1" stop-color="#d98a2b"/></radialGradient>
+
+    <path id="petalShape" d="M0,0 C-22,-10 -24,-48 0,-66 C24,-48 22,-10 0,0Z"/>
+    <path id="petalPoint" d="M0,0 C-15,-12 -17,-42 0,-70 C17,-42 15,-12 0,0Z"/>
+    <path id="vein" d="M0,-6 C1,-22 -1,-40 0,-54" fill="none"/>
+
+    <g id="bloomRose" stroke="#465b78" stroke-width="1.3" stroke-linejoin="round">
+      <g fill="url(#gRoseLight)">
+        <use href="#petalShape" transform="rotate(15)"/><use href="#petalShape" transform="rotate(45)"/>
+        <use href="#petalShape" transform="rotate(75)"/><use href="#petalShape" transform="rotate(105)"/>
+        <use href="#petalShape" transform="rotate(135)"/><use href="#petalShape" transform="rotate(165)"/>
+        <use href="#petalShape" transform="rotate(195)"/><use href="#petalShape" transform="rotate(225)"/>
+        <use href="#petalShape" transform="rotate(255)"/><use href="#petalShape" transform="rotate(285)"/>
+        <use href="#petalShape" transform="rotate(315)"/><use href="#petalShape" transform="rotate(345)"/>
+      </g>
+      <g fill="url(#gRose)">
+        <use href="#petalShape" transform="rotate(0) scale(.78)"/><use href="#petalShape" transform="rotate(45) scale(.78)"/>
+        <use href="#petalShape" transform="rotate(90) scale(.78)"/><use href="#petalShape" transform="rotate(135) scale(.78)"/>
+        <use href="#petalShape" transform="rotate(180) scale(.78)"/><use href="#petalShape" transform="rotate(225) scale(.78)"/>
+        <use href="#petalShape" transform="rotate(270) scale(.78)"/><use href="#petalShape" transform="rotate(315) scale(.78)"/>
+      </g>
+      <g fill="none" stroke-width=".7" opacity=".7">
+        <use href="#vein" transform="rotate(0) scale(.78)"/><use href="#vein" transform="rotate(90) scale(.78)"/>
+        <use href="#vein" transform="rotate(180) scale(.78)"/><use href="#vein" transform="rotate(270) scale(.78)"/>
+        <use href="#vein" transform="rotate(45) scale(.78)"/><use href="#vein" transform="rotate(135) scale(.78)"/>
+        <use href="#vein" transform="rotate(225) scale(.78)"/><use href="#vein" transform="rotate(315) scale(.78)"/>
+      </g>
+      <g fill="url(#gRose)" opacity=".95">
+        <use href="#petalShape" transform="rotate(22) scale(.42)"/><use href="#petalShape" transform="rotate(112) scale(.42)"/>
+        <use href="#petalShape" transform="rotate(202) scale(.42)"/><use href="#petalShape" transform="rotate(292) scale(.42)"/>
+      </g>
+      <circle r="9" fill="url(#gCenter)"/>
+      <g fill="#c9762a" stroke="none">
+        <circle cx="0" cy="-5" r="1.1"/><circle cx="4.5" cy="-2" r="1.1"/><circle cx="3" cy="4" r="1.1"/>
+        <circle cx="-3" cy="4" r="1.1"/><circle cx="-4.5" cy="-2" r="1.1"/><circle cx="0" cy="0" r="1.2"/>
+      </g>
+    </g>
+
+    <g id="bloomPeach" stroke="#465b78" stroke-width="1.4" stroke-linejoin="round">
+      <g fill="url(#gPeachLight)">
+        <use href="#petalPoint" transform="rotate(0)"/><use href="#petalPoint" transform="rotate(36)"/>
+        <use href="#petalPoint" transform="rotate(72)"/><use href="#petalPoint" transform="rotate(108)"/>
+        <use href="#petalPoint" transform="rotate(144)"/><use href="#petalPoint" transform="rotate(180)"/>
+        <use href="#petalPoint" transform="rotate(216)"/><use href="#petalPoint" transform="rotate(252)"/>
+        <use href="#petalPoint" transform="rotate(288)"/><use href="#petalPoint" transform="rotate(324)"/>
+      </g>
+      <g fill="url(#gPeach)">
+        <use href="#petalPoint" transform="rotate(18) scale(.74)"/><use href="#petalPoint" transform="rotate(54) scale(.74)"/>
+        <use href="#petalPoint" transform="rotate(90) scale(.74)"/><use href="#petalPoint" transform="rotate(126) scale(.74)"/>
+        <use href="#petalPoint" transform="rotate(162) scale(.74)"/><use href="#petalPoint" transform="rotate(198) scale(.74)"/>
+        <use href="#petalPoint" transform="rotate(234) scale(.74)"/><use href="#petalPoint" transform="rotate(270) scale(.74)"/>
+        <use href="#petalPoint" transform="rotate(306) scale(.74)"/><use href="#petalPoint" transform="rotate(342) scale(.74)"/>
+      </g>
+      <circle r="11" fill="url(#gCenter)"/>
+      <g fill="#c9762a" stroke="none">
+        <circle cx="0" cy="-6" r="1.2"/><circle cx="5.5" cy="-2" r="1.2"/><circle cx="3.5" cy="5" r="1.2"/>
+        <circle cx="-3.5" cy="5" r="1.2"/><circle cx="-5.5" cy="-2" r="1.2"/><circle cx="0" cy="0" r="1.3"/>
+      </g>
+    </g>
+
+    <g id="bloomLav" stroke="#465b78" stroke-width="1.3" stroke-linejoin="round">
+      <g fill="url(#gLav)">
+        <use href="#petalPoint" transform="rotate(0)"/><use href="#petalPoint" transform="rotate(51)"/>
+        <use href="#petalPoint" transform="rotate(103)"/><use href="#petalPoint" transform="rotate(154)"/>
+        <use href="#petalPoint" transform="rotate(206)"/><use href="#petalPoint" transform="rotate(257)"/>
+        <use href="#petalPoint" transform="rotate(309)"/>
+      </g>
+      <g fill="url(#gRoseLight)">
+        <use href="#petalShape" transform="rotate(25) scale(.55)"/><use href="#petalShape" transform="rotate(77) scale(.55)"/>
+        <use href="#petalShape" transform="rotate(128) scale(.55)"/><use href="#petalShape" transform="rotate(180) scale(.55)"/>
+        <use href="#petalShape" transform="rotate(231) scale(.55)"/><use href="#petalShape" transform="rotate(283) scale(.55)"/>
+        <use href="#petalShape" transform="rotate(334) scale(.55)"/>
+      </g>
+      <circle r="8" fill="url(#gCenter)"/>
+    </g>
+
+    <g id="leafShape">
+      <path d="M0,0 C12,-18 44,-22 70,-4 C46,16 14,18 0,0Z" stroke="#465b78" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M2,0 C24,-3 46,-4 66,-4" fill="none" stroke="#465b78" stroke-width=".8"/>
+      <path d="M20,-2 L32,-11 M32,-3 L46,-12 M20,-1 L30,8 M32,-3 L44,7" fill="none" stroke="#465b78" stroke-width=".6" opacity=".7"/>
+    </g>
+  </defs>
+
+  <defs>
+    <linearGradient id="gPaperBack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde3e6"/><stop offset="1" stop-color="#f6b9c6"/></linearGradient>
+    <linearGradient id="gPaperFront" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9c4cf"/><stop offset="1" stop-color="#ee94aa"/></linearGradient>
+    <linearGradient id="gRibbon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a2b6"/><stop offset="1" stop-color="#d4577a"/></linearGradient>
+  </defs>
+
+  <g class="wash fade" filter="url(#bleed)">
+    <ellipse cx="200" cy="238" rx="96" ry="72" fill="#f08aa0" opacity=".5"/>
+    <ellipse cx="125" cy="180" rx="44" ry="40" fill="#ffb78a" opacity=".55"/>
+    <ellipse cx="282" cy="184" rx="40" ry="38" fill="#ffb78a" opacity=".5"/>
+    <ellipse cx="200" cy="118" rx="42" ry="38" fill="#a994e0" opacity=".5"/>
+    <ellipse cx="150" cy="125" rx="28" ry="26" fill="#a994e0" opacity=".4"/>
+    <ellipse cx="200" cy="300" rx="110" ry="36" fill="#8fbf9f" opacity=".45"/>
+    <ellipse cx="200" cy="415" rx="78" ry="88" fill="#f7a9bb" opacity=".35"/>
+  </g>
+
+  <g id="linework">
+    <g fill="none" stroke="#465b78" stroke-width="2.2" stroke-linecap="round">
+      <path class="draw" pathLength="1" d="M200,330 C200,260 198,190 200,128"/>
+      <path class="draw d2" pathLength="1" d="M196,330 C170,275 140,225 126,184"/>
+      <path class="draw d3" pathLength="1" d="M204,330 C235,275 268,228 280,188"/>
+      <path class="draw d2" pathLength="1" d="M194,330 C165,305 140,278 130,258"/>
+      <path class="draw d3" pathLength="1" d="M206,330 C240,305 262,282 272,260"/>
+      <path class="draw d2" pathLength="1" d="M198,330 C182,260 162,185 152,132"/>
+    </g>
+
+    <g class="fade" fill="none" stroke="#465b78" stroke-width="1" stroke-linecap="round" opacity=".9">
+      <path d="M200,318 Q130,290 86,232"/><path d="M200,318 Q120,260 72,206"/><path d="M200,318 Q150,240 100,196"/>
+      <path d="M200,318 Q270,290 322,232"/><path d="M200,318 Q285,250 330,208"/><path d="M200,318 Q260,220 302,152"/>
+      <path d="M200,318 Q110,200 108,108"/><path d="M200,318 Q250,180 262,102"/>
+    </g>
+    <g class="fade" stroke="#465b78" stroke-width="1">
+      <circle cx="86" cy="231" r="4.5" fill="#fffaf2"/><circle cx="72" cy="205" r="4" fill="#c9b8ee"/><circle cx="100" cy="195" r="4.5" fill="#fffaf2"/>
+      <circle cx="322" cy="231" r="4.5" fill="#fffaf2"/><circle cx="330" cy="207" r="4" fill="#f2b84b"/><circle cx="302" cy="151" r="4.5" fill="#fffaf2"/>
+      <circle cx="108" cy="107" r="4" fill="#e8788f"/><circle cx="262" cy="101" r="4.5" fill="#fffaf2"/>
+      <circle cx="92" cy="222" r="3" fill="#fffaf2"/><circle cx="316" cy="222" r="3" fill="#c9b8ee"/><circle cx="268" cy="108" r="3" fill="#f2b84b"/><circle cx="114" cy="114" r="3" fill="#fffaf2"/>
+    </g>
+
+    <g transform="translate(200,118) scale(.5)"><g class="bloom b1"><use href="#bloomLav"/></g></g>
+    <g transform="translate(125,180) scale(.52)"><g class="bloom b2"><use href="#bloomPeach"/></g></g>
+    <g transform="translate(282,184) scale(.48)"><g class="bloom b3"><use href="#bloomPeach"/></g></g>
+    <g transform="translate(150,126) scale(.38) rotate(20)"><g class="bloom b7"><use href="#bloomLav"/></g></g>
+
+    <g class="fade" stroke-linejoin="round">
+      <use href="#leafShape" fill="url(#gLeaf)"  transform="translate(156,326) rotate(-168) scale(.85)"/>
+      <use href="#leafShape" fill="url(#gLeaf2)" transform="translate(244,326) rotate(-12) scale(.85)"/>
+      <use href="#leafShape" fill="url(#gLeaf2)" transform="translate(172,316) rotate(-130) scale(.75)"/>
+      <use href="#leafShape" fill="url(#gLeaf)"  transform="translate(228,316) rotate(-50) scale(.75)"/>
+      <use href="#leafShape" fill="url(#gLeaf)"  transform="translate(186,310) rotate(-105) scale(.6)"/>
+      <use href="#leafShape" fill="url(#gLeaf2)" transform="translate(214,310) rotate(-75) scale(.6)"/>
+    </g>
+
+    <g transform="translate(128,254) scale(.68)"><g class="bloom b4"><use href="#bloomRose"/></g></g>
+    <g transform="translate(274,257) scale(.66)"><g class="bloom b5"><use href="#bloomRose"/></g></g>
+    <g transform="translate(201,228) scale(.82)"><g class="bloom b6"><use href="#bloomRose"/></g></g>
+
+    <g class="wrapIn" stroke="#465b78" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M90,298 Q145,284 200,294 Q255,284 310,298 L204,506 Q200,512 196,506Z" fill="url(#gPaperBack)"/>
+      <path d="M92,300 Q160,328 244,303 L203,509 Q200,512 197,509Z" fill="url(#gPaperFront)"/>
+      <path d="M244,303 L203,509" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round">
+        <path d="M122,330 L196,478"/><path d="M150,322 L199,492"/><path d="M270,322 L206,470"/>
+      </g>
+      <g fill="#fff" stroke="none" opacity=".55">
+        <circle cx="150" cy="352" r="2.2"/><circle cx="178" cy="372" r="2.2"/><circle cx="160" cy="400" r="2.2"/>
+        <circle cx="186" cy="430" r="2.2"/><circle cx="192" cy="468" r="2.2"/><circle cx="240" cy="345" r="2.2"/>
+        <circle cx="222" cy="385" r="2.2"/><circle cx="214" cy="440" r="2.2"/>
+      </g>
+    </g>
+
+    <g class="bowIn" stroke="#465b78" stroke-width="1.3" stroke-linejoin="round">
+      <path d="M131,372 Q200,398 269,372 L267,390 Q200,416 133,390Z" fill="url(#gRibbon)"/>
+      <path d="M200,396 L174,456 L192,446 L200,466 L208,398Z" fill="url(#gRibbon)"/>
+      <path d="M200,396 L226,456 L208,446 L200,466 L192,398Z" fill="#e9728f"/>
+      <path d="M200,394 C170,356 132,372 148,402 C160,420 190,408 200,394Z" fill="url(#gRibbon)"/>
+      <path d="M200,394 C230,356 268,372 252,402 C240,420 210,408 200,394Z" fill="url(#gRibbon)"/>
+      <path d="M186,392 C168,380 154,386 158,398" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>
+      <circle cx="200" cy="396" r="8" fill="#e2587d"/>
+      <circle cx="197" cy="393" r="2.4" fill="#fff" stroke="none" opacity=".7"/>
+    </g>
+  </g>
+</svg>
+</template>
+
+<script>
+/* ---------- CONFIG: change the words here ---------- */
+const CONFIG = {
+  title: "For my love",
+  subtitle: "With all my heart"
+};
+document.getElementById('toName').textContent = CONFIG.title;
+document.getElementById('fromName').textContent = CONFIG.subtitle;
+
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- sparkles ---------- */
+function sparkles(host, n, opts = {}) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i');
+    s.className = 'spark';
+    const size = 6 + Math.random() * 12;
+    s.style.cssText =
+      `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${size}px;height:${size}px;` +
+      `--d:${2 + Math.random() * 3}s;--delay:${Math.random() * 4}s;` + (opts.css || '');
+    host.appendChild(s);
+  }
+}
+sparkles($('#stage1'), 26);
+
+/* ---------- build candles / flames / dancers ---------- */
+const CANDLES = [               // left → right
+  { x: 48,  y: 262, b: 'A' },
+  { x: 105, y: 190, b: 'B' },
+  { x: 200, y: 330, b: 'A' },
+  { x: 295, y: 190, b: 'B' },
+  { x: 352, y: 262, b: 'A' }
+];
+$('#cups').innerHTML = CANDLES.map(c =>
+  `<use href="#cupU" transform="translate(${c.x},${c.y})"/>`).join('');
+
+$('#flames').innerHTML = CANDLES.map((c, i) => `
+  <g transform="translate(${c.x},${c.y - 58})" id="fl${i}">
+    <circle class="glow" r="70" cy="-26" fill="url(#gGlow)"/>
+    <g class="fi"><g class="ff">
+      <path d="M0,0 C-9,-10 -8,-26 0,-42 C8,-26 9,-10 0,0Z" fill="url(#gFlame)"/>
+      <path d="M0,-1 C-3.500,-7 -3.500,-16 0,-26 C3.500,-16 3.500,-7 0,-1Z" fill="#fff4c8"/>
+      <ellipse cx="0" cy="-3" rx="2.600" ry="4.500" fill="#5b7cff" opacity=".75"/>
+    </g></g>
+  </g>`).join('');
+
+const GATHER = { x: 200, y: 168 };            // centre of the gathered group (svg units)
+$('#dancers').innerHTML =
+  `<circle id="gatherGlow" cx="${GATHER.x}" cy="${GATHER.y}" r="95" fill="url(#gGlow)"/>` +
+  CANDLES.map((c, i) => {
+    const dx = GATHER.x - c.x;                // everyone lands on exactly the same spot
+    const dy = (GATHER.y + 42) - (c.y - 104); // feet land 42 below the centre -> body centred
+    return `
+  <g transform="translate(${c.x},${c.y - 62})" class="dg" id="dg${i}">
+    <g class="dj" id="dj${i}" style="--dx:${dx};--dy:${dy};--jd:${i * 0.1}s">
+    <g class="dr" id="dr${i}"><g class="df" id="df${i}"><g class="ds" id="ds${i}">
+      <use href="#bal${c.b}"/>
+    </g></g></g></g>
+  </g>`;
+  }).join('');
+
+/* ---------- the sequence ---------- */
+const stage1 = $('#stage1'), song = $('#song'), hint = $('#hint');
+let phase = 0;   // 0 waiting for 1st tap · 1 candles & dancers appearing · 2 waiting for 2nd tap · 3 finale
+
+function start() {
+  phase = 1;
+  song.volume = 0.85;           // music begins here and keeps playing
+  song.play().catch(() => {});
+  hint.classList.add('gone');
+
+  const STEP = 1500;
+  CANDLES.forEach((c, i) => {
+    setTimeout(() => {
+      $('#fl' + i).classList.add('lit');
+      stage1.style.setProperty('--warm', (i + 1) / CANDLES.length);
+    }, 900 + i * STEP);
+    setTimeout(() => {
+      $('#dr' + i).classList.add('go');
+      $('#df' + i).classList.add('go');
+    }, 1500 + i * STEP);
+  });
+
+  // everyone is out -> wait for the second tap
+  setTimeout(() => {
+    phase = 2;
+    hint.textContent = 'Tap again';
+    hint.classList.remove('gone');
+  }, 1500 + 4 * STEP + 2000);
+}
+
+function finale() {
+  phase = 3;
+  hint.classList.add('gone');
+  CANDLES.forEach((_, i) => $('#ds' + i).classList.add('spin'));                          // 1. they spin
+  setTimeout(() => CANDLES.forEach((_, i) => $('#dj' + i).classList.add('go')), 2700);    // 2. jump to the middle
+  setTimeout(() => $('#gatherGlow').classList.add('on'), 4200);                           // light grows around them
+  setTimeout(() => CANDLES.forEach((_, i) => $('#df' + i).classList.add('shine')), 4500); // 3. light up together
+  setTimeout(burst, 5600);                                                                // 4. burst of light
+}
+
+stage1.addEventListener('click', () => {
+  if (phase === 0) start();
+  else if (phase === 2) finale();
+});
+
+function burst() {
+  const B = $('#burst'), F = $('#flash');
+  // centre the burst exactly on the gathered ballerinas
+  const svg = $('#chand'), pt = svg.createSVGPoint();
+  pt.x = GATHER.x; pt.y = GATHER.y;
+  const m = pt.matrixTransform(svg.getScreenCTM());
+  B.style.setProperty('--cx', m.x + 'px'); B.style.setProperty('--cy', m.y + 'px');
+  B.classList.add('go');
+  CANDLES.forEach((_, i) => $('#dg' + i).classList.add('merge'));   // they melt into the light
+  setTimeout(() => F.classList.add('on'), 1500);
+  setTimeout(() => {
+    stage1.style.display = 'none';
+    B.classList.add('end');
+    $('#stage2').classList.add('show');
+    F.classList.remove('on'); F.classList.add('off');
+  }, 2700);
+  setTimeout(() => { B.style.display = 'none'; }, 4500);
+  setTimeout(() => $('#more').classList.add('show'), 5500);
+}
+
+/* ---------- airplane windows ---------- */
+let opened = 0;
+document.querySelectorAll('.win').forEach(w => {
+  w.addEventListener('click', () => {
+    if (w.classList.contains('open')) return;
+    w.classList.add('open');
+    opened++;
+    if (opened === 4) {
+      const t = $('#tip');
+      t.textContent = 'Now read what I wrote for you';
+      t.classList.add('done');
+    }
+  });
+});
+
+/* ---------- letter reveals word by word ---------- */
+(function () {
+  const p = $('#letterText');
+  const words = p.textContent.trim().split(/\s+/);
+  p.innerHTML = words.map((w, i) =>
+    `<span class="w" style="transition-delay:${i * 55}ms">${w}</span>`).join(' ');
+  const letter = $('#letter');
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { letter.classList.add('read'); io.disconnect(); } });
+  }, { root: $('#stage2'), threshold: 0.35 });
+  io.observe(letter);
+})();
+
+/* ---------- bouquet ---------- */
+const modal = $('#modal'), mount = $('#bqMount');
+function openBouquet() {
+  mount.innerHTML = '';
+  mount.appendChild($('#bqTemplate').content.cloneNode(true));
+  modal.querySelectorAll('.petal').forEach(p => p.remove());
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('i');
+    p.className = 'petal';
+    p.style.cssText = `left:${Math.random() * 100}%;--t:${7 + Math.random() * 6}s;--dl:${2 + Math.random() * 8}s;transform:scale(${0.6 + Math.random() * .8})`;
+    modal.querySelector('.bqCard').appendChild(p);
+  }
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden', 'false');
+}
+function closeBouquet() {
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden', 'true');
+  setTimeout(() => { mount.innerHTML = ''; }, 700);
+}
+$('#more').addEventListener('click', openBouquet);
+$('#close').addEventListener('click', closeBouquet);
+modal.addEventListener('click', e => { if (e.target === modal) closeBouquet(); });
+</script>
+</body>
+</html>
